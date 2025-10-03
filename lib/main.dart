@@ -31,7 +31,7 @@ class _MyAppState extends State<MyApp> {
   final TextEditingController otpController = TextEditingController();
   final List<LogEntry> _responseLogs = [];
   final ScrollController _scrollController = ScrollController();
-  String appId = "BL7SLBELGJFMQGVLXHRH";
+  String appId = "YOUR_APPID";
 
   @override
   void initState() {

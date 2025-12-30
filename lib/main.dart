@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:otpless_headless_flutter/models.dart';
 // ignore: depend_on_referenced_packages
 import 'package:otpless_headless_flutter/otpless_flutter.dart';
 
@@ -33,6 +34,8 @@ class _MyAppState extends State<MyApp> {
   final ScrollController _scrollController = ScrollController();
   String appId = "YOUR_APPID";
 
+  bool _isTruecallerInit = false;
+
   @override
   void initState() {
     super.initState();
@@ -62,6 +65,7 @@ class _MyAppState extends State<MyApp> {
     switch (responseType) {
       case "SDK_READY":
         if (statusCode == 200 && response?['success'] == true) {
+          initTrueCaller();
           _addLog("✅ SDK is ready", LogType.success);
         } else {
           _addLog(
@@ -168,6 +172,25 @@ class _MyAppState extends State<MyApp> {
     _otpless.start(_onOtplessResponse, args);
   }
 
+  Future<void> initTrueCaller() async {
+    const OtplessTruecallerConfig config = OtplessTruecallerConfig(
+      footerType: OTFooterType.footerTypeAnotherMethod,
+    );
+    const OtplessTruecallerRequest request = OtplessTruecallerRequest(
+      config: config,
+    );
+    bool isInit = await _otpless.initTrueCaller(request);
+    setState(() {
+      _isTruecallerInit = isInit; // returns bool
+    });
+    print("init truecaller result: $isInit");
+  }
+
+  void startTruecaller() {
+    final Map<String, dynamic> args = {"channelType": "TRUE_CALLER"};
+    _otpless.start(_onOtplessResponse, args);
+  }
+
   Color _getLogColor(LogType type) {
     switch (type) {
       case LogType.success:
@@ -248,6 +271,20 @@ class _MyAppState extends State<MyApp> {
                               ),
                             ),
                           ],
+                        ),
+
+                        Visibility(
+                          visible: _isTruecallerInit,
+                          replacement: const SizedBox.shrink(),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Expanded(
+                              child: ElevatedButton(
+                                onPressed: startTruecaller,
+                                child: const Text("Start Truecaller"),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),

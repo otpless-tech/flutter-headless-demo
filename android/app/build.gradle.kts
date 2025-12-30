@@ -42,3 +42,8 @@ android {
 flutter {
     source = "../.."
 }
+
+
+dependencies {
+    implementation("io.github.otpless-tech:otpless-truecaller-sdk-impl:1.0.2")
+}
